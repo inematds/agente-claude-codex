@@ -2,6 +2,10 @@
 
 Semver `vX.XX.YY`: patch incrementa YY; minor incrementa XX e carrega YY; só major zera.
 
+## 1.13.4 — 2026-11-30
+
+- **session-handoff**: o hub central vira genérico (`--raiz <hub>`; aqui `~/projetos/wifi`; em outra máquina, o projeto de anotações de cada um, o mesmo de `LONGRUN_HANDOFF_CENTRAL`). Cópias PT/EN levadas ao skillmanager3x.
+
 ## 1.13.3 — 2026-11-30
 
 Motivo: uma sessão aberta num projeto sem `handoffs/` (youtube-bombando), trabalhando em outros repos, parou com 267 mil de contexto e o cache venceu sem handoff (Nei, 30/11: "por que não foi salvo o handoff antes, pois terminou o cache"; "poderia sempre criar o handoff no wifi/handoffs").
