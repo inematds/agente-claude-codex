@@ -79,6 +79,8 @@ Antes de gravar, confira e declare na seção própria que o texto **não conté
 
 **Sempre** mostre o resumo no chat. **Além disso**, se a raiz do projeto tiver `handoffs/` (núcleo portátil), `AGENTS.md` ou `CLAUDE.md`, grave em arquivo — é de lá que o `prime` lê (`handoffs/latest.md`). Só o resumo no chat se perde no `/clear`.
 
+**Projeto sem lugar para o handoff, ou trabalho fora do projeto da sessão (Nei, 30/11/2026):** se a raiz não tiver nenhum dos três, grave no hub central `~/projetos/wifi` (`--raiz ~/projetos/wifi`), com um assunto que diga o projeto e um `--repo` para cada repositório tocado. Se a sessão abriu num projeto mas o trabalho foi em outro, grave na raiz do repositório onde o trabalho aconteceu, nunca deixe sem handoff. O `hook-longrun` 1.12.7 usa o mesmo hub quando grava sozinho por ociosidade. Ao terminar uma tarefa assim, grave o handoff sem esperar o gancho.
+
 **Grave sempre pelo script `scripts/handoff-grava.py` desta skill** (ao lado deste SKILL.md; no Claude Code `~/.claude/skills/session-handoff/scripts/`, no Codex `~/.agents/skills/session-handoff/scripts/`). Não crie o snapshot à mão nem digite carimbo: o script usa o relógio da máquina. Em 15/10/2026 um agente pôs `T120000Z` num arquivo gravado às 07:45Z, e uma sessão paralela sobrescreveu o `latest.md` de outra.
 
 1. **Resolva a raiz do projeto** pelo contexto explícito do usuário ou pela raiz do repositório. Se ambíguo, pergunte. Nunca use a home como raiz.

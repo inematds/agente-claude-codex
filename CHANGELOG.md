@@ -2,6 +2,12 @@
 
 Semver `vX.XX.YY`: patch incrementa YY; minor incrementa XX e carrega YY; só major zera.
 
+## 1.13.3 — 2026-11-30
+
+Motivo: uma sessão aberta num projeto sem `handoffs/` (youtube-bombando), trabalhando em outros repos, parou com 267 mil de contexto e o cache venceu sem handoff (Nei, 30/11: "por que não foi salvo o handoff antes, pois terminou o cache"; "poderia sempre criar o handoff no wifi/handoffs").
+
+- **session-handoff**: projeto sem `handoffs/`, `AGENTS.md` ou `CLAUDE.md` grava no hub central `~/projetos/wifi` (`--raiz`), com assunto que diga o projeto e `--repo` dos repositórios tocados; trabalho fora do projeto da sessão grava no repo do trabalho, ao terminar a tarefa, sem esperar o gancho. Par do `hook-longrun` 1.12.7 (execucao-longa), que usa o mesmo hub no handoff por ociosidade.
+
 ## 1.12.3 — 2026-10-20
 
 Motivo: a nota das perguntas-teste era dada pelo próprio agente e as respostas não ficavam gravadas (auditoria de 2 das 8 medições: só "5/5 batem"); o 2/5 de 18/10 era handoff desatualizado, não informação perdida, e entrava na mesma média (pedido do Nei, 20/10).
