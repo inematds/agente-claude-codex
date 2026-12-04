@@ -10,9 +10,10 @@ SCRIPT = pathlib.Path(__file__).resolve().parent.parent / "skills/session-handof
 CORPO = "# Handoff — teste\n\n" + "linha de estado do trabalho\n" * 20
 
 
-def rodar(raiz, *args, corpo=CORPO, ok=True):
+def rodar(raiz, *args, corpo=CORPO, ok=True, hub=None):
+    env = dict(os.environ, LONGRUN_HANDOFF_CENTRAL=str(hub or "/inexistente-hub"))
     r = subprocess.run([sys.executable, str(SCRIPT), "--raiz", str(raiz), *args],
-                       input=corpo, capture_output=True, text=True)
+                       input=corpo, capture_output=True, text=True, env=env)
     if ok:
         assert r.returncode == 0, r.stderr
     return r
@@ -509,3 +510,25 @@ def test_avisa_pergunta_teste_sem_chave(tmp_path):
     assert "aviso: pergunta(s)-teste sem chave: 1" in r.stdout
     com = CORPO + "\n## Perguntas-teste\n1. a? → b — fonte: `x` — chave: `b`\n2. c? → d — fonte: `y` — chave: `d`\n"
     assert "sem chave" not in rodar(tmp_path, "--assunto", "y", "--sem-commit", corpo=com).stdout
+
+
+def test_listar_mostra_assunto_do_projeto_no_hub(tmp_path):
+    # 04/12/2026: projeto sem handoffs/ listava "nenhum" e a sessão abriu assunto novo no hub
+    hub, proj = tmp_path / "hub", tmp_path / "meu-proj"
+    hub.mkdir(); proj.mkdir()
+    rodar(hub, "--assunto", "meu-proj-tema", "--sem-commit")
+    rodar(hub, "--assunto", "outro-tema", "--sem-commit",
+          corpo=CORPO + f"trabalho em {proj}/x.py\n")
+    rodar(hub, "--assunto", "alheio", "--sem-commit")
+    r = rodar(proj, "--listar", hub=hub)
+    slugs = [ln.split("\t")[0] for ln in r.stdout.splitlines() if f"\thub:{hub}" in ln]
+    assert sorted(slugs) == ["meu-proj-tema", "outro-tema"]
+    assert "MESMO --assunto" in r.stderr
+
+
+def test_recusa_assunto_novo_parecido_com_existente(tmp_path):
+    rodar(tmp_path, "--assunto", "ia-n-amor-comerciais", "--sem-commit")
+    r = rodar(tmp_path, "--assunto", "ia-n-amor", "--sem-commit", ok=False)
+    assert r.returncode == 1 and "--assunto ia-n-amor-comerciais" in r.stderr
+    rodar(tmp_path, "--assunto", "ia-n-amor", "--sem-commit", "--novo-assunto")
+    assert sorted(indice(tmp_path)) == ["ia-n-amor", "ia-n-amor-comerciais"]

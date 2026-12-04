@@ -1,12 +1,12 @@
 {
   "files": {
-    "dist/claude/session-handoff/SKILL.md": "3b04f41c2f544b42",
-    "dist/codex/session-handoff/SKILL.md": "d2e62e2a75156210",
+    "dist/claude/session-handoff/SKILL.md": "49f806bb6fd912ba",
+    "dist/codex/session-handoff/SKILL.md": "7812ed29db33f5fa",
     "dist/codex/session-handoff/agents/openai.yaml": "2ad8e31ee495d75f",
     "dist/claude/session-handoff/scripts/__pycache__/handoff-grava.cpython-312.pyc": "054a3f3c8b1b9c0e",
-    "dist/claude/session-handoff/scripts/handoff-grava.py": "56682f450d43c5d3",
+    "dist/claude/session-handoff/scripts/handoff-grava.py": "e190597f576209cb",
     "dist/codex/session-handoff/scripts/__pycache__/handoff-grava.cpython-312.pyc": "054a3f3c8b1b9c0e",
-    "dist/codex/session-handoff/scripts/handoff-grava.py": "56682f450d43c5d3"
+    "dist/codex/session-handoff/scripts/handoff-grava.py": "e190597f576209cb"
   },
-  "built_at": "2026-11-30T23:31:06.121Z"
+  "built_at": "2026-12-04T05:30:45.961Z"
 }

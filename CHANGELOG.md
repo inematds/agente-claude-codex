@@ -2,6 +2,14 @@
 
 Semver `vX.XX.YY`: patch incrementa YY; minor incrementa XX e carrega YY; só major zera.
 
+## 1.13.5 — 2026-12-04
+
+Motivo: no ia-n-amor (projeto sem `handoffs/`) o handoff pedido pelo Nei rodou `--listar` só no projeto, viu "nenhum" e abriu o assunto novo `ia-n-amor` no hub `~/projetos/wifi`, onde já estava aberto `ia-n-amor-comerciais` (Nei, 04/12: "fez mas não olhou no lugar certo que já tinha").
+
+- **handoff-grava.py `--listar`**: além do projeto, mostra os assuntos do hub central (`LONGRUN_HANDOFF_CENTRAL`, padrão `~/projetos/wifi`) que são do projeto (slug = nome da pasta ou snapshot cita a raiz), marcados `hub:<caminho>`.
+- **handoff-grava.py**: recusa assunto novo que é prefixo de um aberto/parado (ou o contrário); `--novo-assunto` confirma quando é outro trabalho. Testes 43 → 45.
+- **session-handoff**: passo 2 explica a linha `hub:` e a recusa.
+
 ## 1.13.4 — 2026-11-30
 
 - **session-handoff**: o hub central vira genérico (`--raiz <hub>`; aqui `~/projetos/wifi`; em outra máquina, o projeto de anotações de cada um, o mesmo de `LONGRUN_HANDOFF_CENTRAL`). Cópias PT/EN levadas ao skillmanager3x.

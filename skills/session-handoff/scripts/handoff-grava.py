@@ -297,6 +297,45 @@ def erro(msg):
     sys.exit(1)
 
 
+def hub_central():
+    """Hub central de handoffs (o mesmo do hook-longrun): onde vai o handoff de projeto sem handoffs/."""
+    return pathlib.Path(os.path.expanduser(
+        os.environ.get("LONGRUN_HANDOFF_CENTRAL", str(pathlib.Path.home() / "projetos/wifi")))).absolute()
+
+
+def parecidos(novo, slugs):
+    """Assuntos que parecem o mesmo trabalho: um é prefixo do outro (ia-n-amor × ia-n-amor-comerciais)."""
+    return sorted(s for s in slugs if s != novo and (s.startswith(novo + "-") or novo.startswith(s + "-")))
+
+
+def do_projeto_no_hub(raiz, hub):
+    """Assuntos abertos/parados do hub que são deste projeto: slug = nome da pasta (ou começa com ele)
+    ou o snapshot cita a raiz. Falha de 04/12/2026: o --listar olhava só o projeto (sem handoffs/),
+    dizia 'nenhum', e a sessão abriu assunto novo no hub em vez de reusar o que já estava lá."""
+    if raiz.resolve() == hub.resolve() or not (hub / "handoffs").is_dir():
+        return []
+    nome = raiz.name.lower()
+    marcas = {str(raiz)}
+    try:
+        marcas.add("~/" + str(raiz.relative_to(pathlib.Path.home())))
+    except ValueError:
+        pass
+    latest = hub / "handoffs" / "latest.md"
+    achados = []
+    for estado, ent in (("", ler_indice(latest)[0]), ("parado", ler_parados(latest))):
+        for s, (arq, q) in ordenar(hub, ent):
+            ok = len(nome) >= 3 and (s == nome or s.startswith(nome + "-"))
+            if not ok:
+                try:
+                    txt = (hub / arq).read_text(encoding="utf-8")[:6000]
+                except OSError:
+                    txt = ""
+                ok = any(m in txt for m in marcas)
+            if ok:
+                achados.append((s, arq, q, estado))
+    return achados
+
+
 def sem_symlink(raiz, p):
     """Recusa symlink em qualquer ponto entre a raiz e p, e caminho que sai da raiz."""
     atual = p
@@ -591,6 +630,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--assunto", help="slug estável do trabalho (ex.: rea-es); reuse o do índice")
     ap.add_argument("--fechado", action="store_true", help="trabalho terminado: sai do índice")
+    ap.add_argument("--novo-assunto", action="store_true",
+                    help="confirma assunto novo mesmo havendo um parecido no índice (ex.: x × x-tema)")
     ap.add_argument("--indexar", help="registra um snapshot já existente sem criar outro")
     ap.add_argument("--listar", action="store_true", help="mostra o índice e sai")
     ap.add_argument("--conferir", help="compara o bloco de estado de um snapshot com o projeto agora (só leitura)")
@@ -623,6 +664,13 @@ def main():
             print(f"{s}\t{arq}\t{q}\tparado")
         if formato != "indice":
             print(f"(latest.md sem índice: formato {formato})", file=sys.stderr)
+        hub = hub_central()
+        doh = do_projeto_no_hub(raiz, hub)
+        for s, arq, q, estado in doh:
+            print(f"{s}\t{arq}\t{q}\thub:{hub}" + (f"\t{estado}" if estado else ""))
+        if doh:
+            print(f"(assuntos deste projeto no hub {hub}: se o trabalho é um deles, grave com "
+                  f"--raiz {hub} e o MESMO --assunto)", file=sys.stderr)
         return
 
     arq_fec = raiz / "handoffs" / "fechados.md"
@@ -654,6 +702,14 @@ def main():
 
     if not a.assunto or not SLUG.match(a.assunto):
         erro("--assunto obrigatório: minúsculas, números e hífen (ex.: rea-es)")
+    if not a.indexar and not a.novo_assunto:
+        existentes = set(ler_indice(latest)[0]) | set(ler_parados(latest))
+        if a.assunto not in existentes:
+            sim = parecidos(a.assunto, existentes)
+            if sim:
+                erro(f"assunto novo '{a.assunto}', mas já existe {', '.join(sim)} no índice de {raiz}. "
+                     f"Se é o mesmo trabalho, grave com --assunto {sim[0]}; se é outro trabalho, "
+                     f"repita com --novo-assunto.")
     hist.mkdir(parents=True, exist_ok=True)
     sem_symlink(raiz, hist)
     if latest.exists():
