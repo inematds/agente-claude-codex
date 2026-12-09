@@ -2,6 +2,13 @@
 
 Semver `vX.XX.YY`: patch incrementa YY; minor incrementa XX e carrega YY; só major zera.
 
+## 1.13.6 — 2026-12-09
+
+- `scripts/regen-agents-global.sh`: regera o `~/.codex/AGENTS.md` a partir do `~/.claude/CLAUDE.md`. Mantém o cabeçalho do Codex, copia o corpo inteiro menos as linhas só do Claude Code e não renomeia nada (o `adapt-instructions.sh` trocava `CLAUDE.md` por `AGENTS.md` e quebrava a instrução "leia o ~/.claude/CLAUDE.md"). Faz backup, grava em arquivo temporário e restaura o anterior se o drift continuar. `--dry-run` mostra a diferença.
+- O vigia `wifi/drift-codex` passou a chamar esse script sozinho (gatilho `drift-codex.path` no CLAUDE.md + timer diário).
+
+Motivo: o AGENTS.md estava 48 regras atrás; o vigia só avisava e ninguém regerava (Nei, 09/12: "um padrão só, venha de onde vier").
+
 ## 1.13.5 — 2026-12-04
 
 Motivo: no ia-n-amor (projeto sem `handoffs/`) o handoff pedido pelo Nei rodou `--listar` só no projeto, viu "nenhum" e abriu o assunto novo `ia-n-amor` no hub `~/projetos/wifi`, onde já estava aberto `ia-n-amor-comerciais` (Nei, 04/12: "fez mas não olhou no lugar certo que já tinha").
