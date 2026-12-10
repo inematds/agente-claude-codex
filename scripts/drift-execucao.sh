@@ -64,6 +64,12 @@ if [ -f "$P/openpcbotv3/dist/orquestrador/skills.js" ] && ! grep -q "avisos-term
   avisa "v3: código-fonte atualizado, mas o build no ar (dist/) ainda é o antigo (bash scripts/instalar-servico.sh)"
 fi
 
+# 6b) O v3 se identifica na trava do git (PADRAO_AGENTE), para a auditoria saber quem deu push (10/12/2026)
+A="$P/openpcbotv3/dist/fila/ambiente-assinatura.js"
+if [ -f "$A" ]; then
+  grep -q "PADRAO_AGENTE" "$A" && ok "v3 se identifica na trava (PADRAO_AGENTE)" || mal "v3 no ar não se identifica na trava (falta PADRAO_AGENTE em src/fila/ambiente-assinatura.ts + instalar-servico.sh)"
+fi
+
 # 7) Texto das regras (drift-instructions.sh)
 if [ "$H" = "$HOME" ]; then
   bash "$(dirname "$0")/drift-instructions.sh" >/dev/null 2>&1 && ok "texto das regras (CLAUDE.md → AGENTS.md) em dia" || mal "texto das regras com drift (scripts/drift-instructions.sh)"
