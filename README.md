@@ -278,6 +278,7 @@ Testado em 13/10/2026: com o mesmo bloco de instruções, o Codex criou `context
 | `scripts/faxina.sh` | classifica cada seção de um CLAUDE.md longo: fica no AGENTS.md, vira `context/`, ou é resíduo |
 | `scripts/drift-report.sh` | relatório de drift: skills canônicas nos 4 destinos, skills espelhadas e AGENTS.md global; `--cron` mostra a linha semanal |
 | `scripts/drift-instructions.sh` | avisa quando `~/.claude/CLAUDE.md` mudou depois do `~/.codex/AGENTS.md` ou quando falta regra portátil lá |
+| `scripts/drift-execucao.sh` | confere as peças que executam as regras nos três (skills, gancho PreToolUse e a confiança no Codex, trava de push do git, regra de avisos, prompt do v3); sai 1 se faltar algo |
 | `scripts/promover-memoria.sh` | lista a memória nativa do Claude de um projeto, um runtime propõe até N fatos com fonte e data, e só `--aprovar` grava no `context/overview.md` |
 | `skills/` | skills canônicas em formato polyskill: `session-handoff` (escreve o handoff) e `prime` (lê o contexto antes de agir) |
 | `template/` | núcleo portátil (AGENTS.md, CLAUDE.md, context/, tasks/, handoffs/, .agents/skills/, scripts/check.sh) |

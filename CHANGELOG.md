@@ -2,6 +2,11 @@
 
 Semver `vX.XX.YY`: patch incrementa YY; minor incrementa XX e carrega YY; só major zera.
 
+## 1.14.6 — 2026-12-09
+
+- `scripts/drift-execucao.sh` (novo): o `drift-instructions.sh` confere o TEXTO das regras; este confere o que as EXECUTA nos três (Claude, Codex, bot v3): skills do padrão iguais (corpo do SKILL.md, sem o cabeçalho), template antigo fora da skill de guia, gancho PreToolUse nos dois terminais e a confiança dele no Codex, `core.hooksPath` global da trava de push, regra de avisos única e o prompt do v3 (fonte e build no ar). Sai 1 se faltar algo; `--home DIR` para teste.
+- Motivo: auditoria de 09/12/2026, 7 guias do Codex fora do padrão com o texto das regras em dia (Nei: "Claude, Codex e bot juntos").
+
 ## 1.13.6 — 2026-12-09
 
 - `scripts/regen-agents-global.sh`: regera o `~/.codex/AGENTS.md` a partir do `~/.claude/CLAUDE.md`. Mantém o cabeçalho do Codex, copia o corpo inteiro menos as linhas só do Claude Code e não renomeia nada (o `adapt-instructions.sh` trocava `CLAUDE.md` por `AGENTS.md` e quebrava a instrução "leia o ~/.claude/CLAUDE.md"). Faz backup, grava em arquivo temporário e restaura o anterior se o drift continuar. `--dry-run` mostra a diferença.
