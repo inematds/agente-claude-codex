@@ -22,7 +22,7 @@ for s in projetos-landing-guia atualiza-portal playbook-implementacao postar-tel
   elif [ "$a" != "$b" ] && ! cmp -s <(corpo "$a/SKILL.md") <(corpo "$b/SKILL.md"); then mal "skill $s diverge (corpo): Claude=$a Codex=$b"
   else ok "skill $s igual nos dois"; fi
 done
-n=0; for d in "$H"/.claude/skills/*/; do s=$(basename "$d"); [ -e "$H/.agents/skills/$s" ] || n=$((n+1)); done
+n=0; for d in "$H"/.claude/skills/*/; do s=$(basename "$d"); [ -e "$d/SKILL.md" ] || continue; [ -e "$H/.agents/skills/$s" ] || n=$((n+1)); done
 [ "$n" = 0 ] && ok "todas as skills do Claude estão no Codex" || avisa "$n skill(s) do Claude sem link no Codex (scripts/sync-skills.sh)"
 
 # 2) Modelo do guia: o template antigo não pode voltar para a pasta da skill
