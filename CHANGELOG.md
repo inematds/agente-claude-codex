@@ -2,6 +2,10 @@
 
 Semver `vX.XX.YY`: patch incrementa YY; minor incrementa XX e carrega YY; só major zera.
 
+## 1.14.8 — 2026-12-22
+
+- `handoff-grava.py`: em repositório público no GitHub (ou quando não dá para conferir) o handoff não entra mais no git; fica só na máquina e `handoffs/` vai para o `.git/info/exclude`. `HANDOFF_PUBLICO_OK=1` volta a commitar. Motivo: 37 repositórios públicos tinham handoffs de sessão expostos, um com IP de servidor (Nei, 22/12/2026).
+
 ## 1.14.7 — 2026-12-10
 
 - `scripts/drift-execucao.sh`: confere também se o v3 no ar se identifica na trava do git (`PADRAO_AGENTE` em `dist/fila/ambiente-assinatura.js`), para a auditoria saber quem deu push (Nei, 10/12/2026: "tanto no meu sistema aqui como no repo público").

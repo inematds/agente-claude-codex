@@ -17,6 +17,8 @@ O que faz:
      --repo DIR (repetível) acrescenta ao bloco o commit e os sujos de outro repo onde o trabalho acontece
      (sessão aberta num projeto editando outro); o --conferir passa a conferir esse repo também;
   4. se a raiz for repositório git, commita SÓ o snapshot e o latest.md (pathspec); nunca faz push.
+     Repositório PÚBLICO no GitHub (ou que não deu para conferir): não commita, e handoffs/ entra no
+     .git/info/exclude; o handoff fica só na máquina. HANDOFF_PUBLICO_OK=1 volta a commitar.
 
 --conferir compara o bloco de estado com o projeto agora (frescor do handoff):
   saída 0 = igual (só handoffs/ mudou), 2 = divergente (lista o que mudou), 3 = snapshot sem bloco.
@@ -25,11 +27,13 @@ O que faz:
 import argparse
 import datetime as dt
 import hashlib
+import json
 import os
 import pathlib
 import re
 import subprocess
 import sys
+import time
 
 INICIO = "<!-- handoff-indice:inicio -->"
 FIM = "<!-- handoff-indice:fim -->"
@@ -569,9 +573,59 @@ def git(raiz, *args):
     return subprocess.run(["git", "-C", str(raiz), *args], capture_output=True, text=True)
 
 
+def exposto(raiz):
+    """'' se o handoff pode ir para o git; senão, o motivo. Na dúvida (sem gh, sem rede), fica fora."""
+    if os.environ.get("HANDOFF_PUBLICO_OK") == "1":
+        return ""
+    urls = git(raiz, "remote", "-v").stdout.split()
+    repos = {m[1].lower() for u in urls for m in [re.search(r"github\.com[:/]+([^/]+/[^/]+?)(?:\.git)?/?$", u)] if m}
+    cache = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "handoff-visibilidade.json"
+    try:
+        vistos = json.loads(cache.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        vistos = {}
+    for repo in sorted(repos):
+        vis, quando = vistos.get(repo, ("", 0))
+        if vis != "private" or time.time() - quando > 3600:  # privado pode virar público: vale 1 h
+            try:
+                r = subprocess.run(["gh", "api", f"repos/{repo}", "--jq", ".visibility"],
+                                   capture_output=True, text=True, timeout=15)
+                vis = r.stdout.strip() if r.returncode == 0 else ""
+            except (OSError, subprocess.TimeoutExpired):
+                vis = ""
+            vistos[repo] = (vis, time.time())
+            try:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                cache.write_text(json.dumps(vistos), encoding="utf-8")
+            except OSError:
+                pass
+        if vis == "public":
+            return f"{repo} é público"
+        if vis not in ("private", "internal"):
+            return f"não deu para conferir se {repo} é público"
+    return ""
+
+
+def ignorar_local(raiz):
+    """handoffs/ da raiz no .git/info/exclude, para um 'git add -A' de outra sessão não levar."""
+    if not git(raiz, "check-ignore", "-q", "handoffs/latest.md").returncode:
+        return
+    pre = git(raiz, "rev-parse", "--show-prefix").stdout.strip()
+    arq = raiz / git(raiz, "rev-parse", "--git-path", "info/exclude").stdout.strip()
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    antes = arq.read_text(encoding="utf-8") if arq.exists() else ""
+    linha = f"/{pre}handoffs/"
+    if linha not in antes.splitlines():
+        arq.write_text(antes + ("" if not antes or antes.endswith("\n") else "\n") + linha + "\n", encoding="utf-8")
+
+
 def commitar(raiz, caminhos, slug, fechado):
     if git(raiz, "rev-parse", "--is-inside-work-tree").stdout.strip() != "true":
         return "não é repositório git: sem commit"
+    motivo = exposto(raiz)
+    if motivo:
+        ignorar_local(raiz)
+        return f"sem commit: {motivo}; o handoff fica só nesta máquina"
     rels = [str(p.relative_to(raiz)) for p in caminhos]
     r = git(raiz, "add", "--", *rels)
     if r.returncode:

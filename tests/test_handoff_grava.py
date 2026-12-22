@@ -532,3 +532,44 @@ def test_recusa_assunto_novo_parecido_com_existente(tmp_path):
     assert r.returncode == 1 and "--assunto ia-n-amor-comerciais" in r.stderr
     rodar(tmp_path, "--assunto", "ia-n-amor", "--sem-commit", "--novo-assunto")
     assert sorted(indice(tmp_path)) == ["ia-n-amor", "ia-n-amor-comerciais"]
+
+
+def gh_falso(tmp_path, monkeypatch, vis):
+    """gh de mentira no PATH: responde a visibilidade; vis=None falha (sem rede)."""
+    b = tmp_path / "bin"
+    b.mkdir(exist_ok=True)
+    (b / "gh").write_text("#!/bin/sh\n" + (f"echo {vis}\n" if vis else "exit 1\n"))
+    (b / "gh").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{b}:{os.environ['PATH']}")
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.delenv("HANDOFF_PUBLICO_OK", raising=False)
+    p = tmp_path / "proj"
+    p.mkdir(exist_ok=True)
+    if not (p / ".git").exists():
+        repo(p)
+        git(p, "remote", "add", "origin", "https://github.com/dono/proj.git")
+    return p
+
+
+def test_repo_publico_nao_commita_e_ignora_handoffs(tmp_path, monkeypatch):
+    p = gh_falso(tmp_path, monkeypatch, "public")
+    r = rodar(p, "--assunto", "x")
+    assert "dono/proj é público" in r.stdout and "snapshot: handoffs/history/" in r.stdout
+    assert git(p, "log", "--format=%s").split() == ["base"]
+    git(p, "add", "-A")                                  # outra sessão não leva junto
+    assert "handoffs" not in git(p, "diff", "--cached", "--name-only")
+    rodar(p, "--assunto", "x")
+    assert (p / ".git/info/exclude").read_text().count("/handoffs/") == 1
+    assert indice(p) == ["x"]
+    monkeypatch.setenv("HANDOFF_PUBLICO_OK", "1")
+    (p / ".git/info/exclude").write_text("")
+    assert "(sem push)" in rodar(p, "--assunto", "x").stdout
+
+
+def test_sem_conferir_fica_fora_e_privado_commita(tmp_path, monkeypatch):
+    p = gh_falso(tmp_path, monkeypatch, None)
+    assert "não deu para conferir" in rodar(p, "--assunto", "x").stdout
+    (p / ".git/info/exclude").write_text("")
+    gh_falso(tmp_path, monkeypatch, "private")
+    assert "(sem push)" in rodar(p, "--assunto", "x").stdout
+    assert git(p, "log", "-1", "--format=%s").strip() == "handoff: x"
