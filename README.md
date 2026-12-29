@@ -155,6 +155,8 @@ Na próxima sessão, em qualquer runtime, a skill `prime` lê esses arquivos **s
 ```
 O `prime` aceita esse caminho (usa exatamente esse snapshot; se houver um mais novo do mesmo assunto, avisa como conflito) ou o assunto (`/prime robot`). Sem argumento, lista os trabalhos abertos como antes.
 
+**Handoff gravado em outra pasta (1.15.8).** O comando de retomada agora traz a pasta (`cd ~/projetos/wifi`) antes do `/clear` e do `/prime`. Se o `/prime` com o caminho for colado em outra pasta e o arquivo não existir ali, o `prime` procura o mesmo nome no hub central (`LONGRUN_HANDOFF_CENTRAL`, padrão `~/projetos/wifi`), usa e avisa de onde veio; outros projetos continuam fora. Ele também passa a ler, só para leitura, os arquivos que o handoff cita em `~/projetos/output/`.
+
 **Trabalho em outro repo (1.7.3).** Se a sessão está aberta num projeto mas edita outro (ex.: aberta no `wifi`, trabalhando no `robot`), grave com `--repo ~/projetos/robot`: o bloco de estado guarda também o commit e os arquivos alterados desse repo, o `--conferir` confere os dois, e o `prime` busca o estado real lá quando precisar. O script avisa (`aviso: …`) quando o corpo cita outro repo sem `--repo` e quando falta a seção Perguntas-teste.
 
 **Nota de retomada pelo script (1.12.3).** Cada pergunta-teste leva uma chave curta; o `nota-retomada.py` (execucao-longa) dá a nota, guarda as respostas e separa handoff desatualizado de informação perdida. O agente não se corrige mais.

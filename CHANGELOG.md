@@ -2,6 +2,13 @@
 
 Semver `vX.XX.YY`: patch incrementa YY; minor incrementa XX e carrega YY; só major zera.
 
+## 1.15.8 — 2026-12-29
+
+- `prime`: snapshot pedido que não existe na pasta atual é procurado, pelo mesmo nome, no hub central de handoffs (`LONGRUN_HANDOFF_CENTRAL`, padrão `~/projetos/wifi`); achou, usa e avisa de onde veio. Outros projetos continuam proibidos.
+- `prime`: pode abrir, só para leitura, os arquivos que o handoff cita em `~/projetos/output/` (inclusive pasta arquivada em `/mnt/hd8t/output/`); antes as perguntas-teste com fonte lá ficavam sem resposta.
+- `handoff-grava.py`: o comando de retomada traz a pasta (`cd …`) antes do `/clear` e do `/prime`.
+- Motivo: handoff do chat-seo gravado no hub, `/prime` colado na pasta do chat-seo, e o prime disse que o arquivo não existia (Nei, 29/12/2026).
+
 ## 1.14.8 — 2026-12-22
 
 - `handoff-grava.py`: em repositório público no GitHub (ou quando não dá para conferir) o handoff não entra mais no git; fica só na máquina e `handoffs/` vai para o `.git/info/exclude`. `HANDOFF_PUBLICO_OK=1` volta a commitar. Motivo: 37 repositórios públicos tinham handoffs de sessão expostos, um com IP de servidor (Nei, 22/12/2026).

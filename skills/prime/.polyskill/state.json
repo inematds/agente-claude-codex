@@ -1,8 +1,8 @@
 {
   "files": {
-    "dist/claude/prime/SKILL.md": "1c1d326ac1bcffd0",
-    "dist/codex/prime/SKILL.md": "3351ab6f4345afe0",
+    "dist/claude/prime/SKILL.md": "4df7afd8832ce135",
+    "dist/codex/prime/SKILL.md": "2f26029051b93358",
     "dist/codex/prime/agents/openai.yaml": "b2d1ba5b1a21678f"
   },
-  "built_at": "2026-11-30T23:30:19.237Z"
+  "built_at": "2026-12-29T23:50:23.859Z"
 }

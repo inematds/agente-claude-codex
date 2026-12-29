@@ -98,10 +98,11 @@ Antes de gravar, confira e declare na seção própria que o texto **não conté
 4. **Confira a saída** do script (snapshot, assuntos abertos, linha do commit) e informe ao usuário em uma linha. Se ele falhar, mostre o erro e deixe o resumo no chat; não grave à mão.
    **Termine a resposta com o comando de retomada pronto para copiar**, exatamente como o script imprimiu (caminho do snapshot **desta** gravação, não o slug nem "o último"):
    ```
+   cd <pasta onde o handoff foi gravado>
    /clear
    /prime handoffs/history/<AAAA-MM-DDTHHMMSSZ>-<slug>.md
    ```
-   No Codex, `/new` no lugar de `/clear`. Motivo: outra sessão pode gravar um handoff mais novo no mesmo projeto, e o `/prime` sem argumento abre o mais recente, que pode não ser o seu.
+   O `cd` é para terminal novo, antes de abrir o agente; na mesma sessão bastam as outras duas linhas. Não o omita: o caminho do snapshot é relativo a essa pasta. No Codex, `/new` no lugar de `/clear`. Motivo: outra sessão pode gravar um handoff mais novo no mesmo projeto, e o `/prime` sem argumento abre o mais recente, que pode não ser o seu.
 5. **Push** fica com o usuário ou com o fluxo de publicação do projeto. Lembre de revisar antes de compartilhar com outro provedor.
 
 ## Marcadores de confiança

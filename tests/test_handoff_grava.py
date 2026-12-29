@@ -274,10 +274,19 @@ def test_imprime_comando_de_retomada_com_o_snapshot_exato(tmp_path):
     r = rodar(tmp_path, "--assunto", "robot", "--sem-commit")
     snap = re.search(r"snapshot: (handoffs/history/\S+)", r.stdout)[1]
     linhas = r.stdout.splitlines()
-    assert linhas[-2:] == ["  /clear", f"  /prime {snap}"]
+    assert linhas[-3:] == [f"  cd {tmp_path}", "  /clear", f"  /prime {snap}"]
     # outra sessão grava depois no mesmo projeto: o comando desta continua apontando o seu
     r2 = rodar(tmp_path, "--assunto", "outro", "--sem-commit")
     assert f"/prime {snap}" not in r2.stdout
+
+
+def test_comando_de_retomada_traz_a_pasta_com_til_e_aspas(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    for nome, esperado in (("wifi", "  cd ~/wifi"), ("meu hub", "  cd ~/'meu hub'")):
+        raiz = tmp_path / nome
+        raiz.mkdir()
+        r = rodar(raiz, "--assunto", "robot", "--sem-commit")
+        assert r.stdout.splitlines()[-3] == esperado
 
 
 def test_fechado_nao_imprime_comando_de_retomada(tmp_path):

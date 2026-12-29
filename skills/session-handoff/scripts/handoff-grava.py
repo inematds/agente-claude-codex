@@ -31,6 +31,7 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -305,6 +306,14 @@ def hub_central():
     """Hub central de handoffs (o mesmo do hook-longrun): onde vai o handoff de projeto sem handoffs/."""
     return pathlib.Path(os.path.expanduser(
         os.environ.get("LONGRUN_HANDOFF_CENTRAL", str(pathlib.Path.home() / "projetos/wifi")))).absolute()
+
+
+def pasta_curta(p):
+    """Pasta pronta para colar num `cd`: com ~/ quando está na home, com aspas se precisar."""
+    try:
+        return "~/" + shlex.quote(str(p.relative_to(pathlib.Path.home())))
+    except ValueError:
+        return shlex.quote(str(p))
 
 
 def parecidos(novo, slugs):
@@ -882,7 +891,9 @@ def main():
         print(av)
     if not a.fechado and not a.indexar:
         # Caminho exato deste snapshot: outra sessão pode gravar um handoff mais novo no mesmo projeto.
-        print("retomar ESTE handoff numa sessão nova (Codex: /new no lugar de /clear):")
+        # A pasta vai junto: o caminho é relativo, e colado em outra pasta não acha o arquivo (29/12/2026).
+        print("retomar ESTE handoff (terminal novo: cd antes de abrir o agente; Codex: /new no lugar de /clear):")
+        print(f"  cd {pasta_curta(raiz)}")
         print("  /clear")
         print(f"  /prime {rel}")
 
